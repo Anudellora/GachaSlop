@@ -49,7 +49,12 @@ export interface Account {
   created_at: string;
   updated_at: string;
 }
+export interface FiveStarDrop extends Pull {
+  pull_count: number;
+  certainty: 'exact' | 'at_least' | 'estimated';
+}
 export interface Pull {
+  item_id?: string;
   id: string;
   account_id: string;
   external_id: string;

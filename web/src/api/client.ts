@@ -1,4 +1,5 @@
 import type {
+  FiveStarDrop,
   Account,
   AccountSummary,
   Game,
@@ -32,6 +33,10 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
+  fiveStars: (id: string, signal?: AbortSignal) =>
+    request<{ items: FiveStarDrop[] }>(`/accounts/${encodeURIComponent(id)}/five-stars`, {
+      signal,
+    }),
   banners: (game: Game, signal?: AbortSignal) =>
     request<BannerSchedule>(`/banners?game=${game}`, { signal }),
   accounts: (signal?: AbortSignal) => request<{ items: Account[] }>('/accounts', { signal }),
@@ -64,7 +69,7 @@ const messages: Record<string, string> = {
   banners_unavailable:
     'Источник баннеров временно недоступен, а сохранённого расписания пока нет. Попробуйте через минуту.',
   source_expired:
-    'Ссылка недействительна или истекла. Откройте историю в игре заново и вставьте свежую ссылку.',
+    'Ссылка недействительна или истекла. Откройте историю в игре заново и повторно выберите свежие файлы кеша или журнала.',
   invalid_source:
     'Эта ссылка не поддерживается. Нужен полный адрес игровой истории с временным ключом доступа.',
   account_mismatch:

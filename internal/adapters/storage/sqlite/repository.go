@@ -13,7 +13,7 @@ import (
 )
 
 const accountColumns = `id, game, uid, region, language, timezone_offset, created_at, updated_at`
-const pullColumns = `id, account_id, external_id, gacha_id, gacha_type, source_pool, pool_family, pity_group, item_id, name, item_type, rarity, pulled_at, created_at`
+const pullColumns = `id, account_id, external_id, gacha_id, gacha_type, source_pool, pool_family, pity_group, item_id, name, item_type, rarity, pulled_at, created_at, timestamp_order`
 const jobColumns = `id, game, status, COALESCE(account_id, ''), fetched_count, imported_count, error_code, error_message, created_at, started_at, completed_at`
 
 func (s *Store) CreateSyncJob(ctx context.Context, job domain.SyncJob) error {
@@ -169,6 +169,11 @@ func (s *Store) SaveImport(ctx context.Context, batch domain.ImportBatch) (domai
 			return domain.Account{}, 0, fmt.Errorf("pull rows affected: %w", err)
 		}
 		inserted += int(affected)
+		if pull.TimestampOrder > 0 {
+			if _, err := tx.ExecContext(ctx, "UPDATE pulls SET timestamp_order = ? WHERE account_id = ? AND external_id = ?", pull.TimestampOrder, account.ID, pull.ExternalID); err != nil {
+				return domain.Account{}, 0, err
+			}
+		}
 	}
 
 	if _, err := tx.ExecContext(ctx, "UPDATE accounts SET updated_at = ? WHERE id = ?", formatTime(batch.Account.UpdatedAt), account.ID); err != nil {
@@ -288,7 +293,7 @@ func (s *Store) AccountSummary(ctx context.Context, accountID string) (domain.Ac
 
 func (s *Store) AllPulls(ctx context.Context, accountID string) ([]domain.Pull, error) {
 	rows, err := s.db.QueryContext(ctx,
-		"SELECT "+pullColumns+" FROM pulls WHERE account_id = ? ORDER BY pulled_at DESC, external_id DESC", accountID)
+		"SELECT "+pullColumns+" FROM pulls WHERE account_id = ? ORDER BY pulled_at DESC, timestamp_order DESC, length(external_id) DESC, external_id DESC", accountID)
 	if err != nil {
 		return nil, fmt.Errorf("all pulls: %w", err)
 	}
@@ -330,7 +335,7 @@ func scanPull(row scanner) (domain.Pull, error) {
 	var createdAt string
 	if err := row.Scan(&pull.ID, &pull.AccountID, &pull.ExternalID, &pull.GachaID, &pull.GachaType,
 		&pull.SourcePool, &pull.PoolFamily, &pull.PityGroup, &pull.ItemID, &pull.Name, &pull.ItemType, &pull.Rarity,
-		&pull.PulledAt, &createdAt); err != nil {
+		&pull.PulledAt, &createdAt, &pull.TimestampOrder); err != nil {
 		return domain.Pull{}, err
 	}
 	var err error

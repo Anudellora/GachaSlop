@@ -5,6 +5,7 @@ import type { PoolStats } from '../api/types';
 import { Button, ErrorNotice, Loading, Panel } from '../components/ui';
 import { number, pityValue, poolNames, rarityLabel } from '../lib/format';
 import { PullTable } from './History';
+import { FiveStarHistory } from './FiveStarHistory';
 
 export function Overview() {
   const { account, game, openImport } = useCollection();
@@ -79,6 +80,7 @@ export function Overview() {
           )}
         </div>
       </div>
+      <FiveStarHistory />
       <div className="metrics">
         {[
           ['Всего круток', number(data.total), 'в сохранённой истории'],

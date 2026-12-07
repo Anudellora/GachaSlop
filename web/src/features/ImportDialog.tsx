@@ -4,6 +4,7 @@ import { api, errorMessage } from '../api/client';
 import type { Account, Game, SyncJob } from '../api/types';
 import { Button, ErrorNotice } from '../components/ui';
 import { games, number } from '../lib/format';
+import { LocalHistoryImport } from './LocalHistoryImport';
 
 const jobStorageKey = 'gachaslop.active-job';
 function storedJob() {
@@ -83,7 +84,7 @@ export function ImportDialog({
       completed.current = current.id;
       persistJob('');
       void client.invalidateQueries({ queryKey: ['accounts'] });
-      for (const key of ['pity', 'summary', 'pulls'])
+      for (const key of ['pity', 'summary', 'pulls', 'five-stars'])
         void client.invalidateQueries({ queryKey: [key, current.account_id] });
       onImported(current);
     }
@@ -155,7 +156,7 @@ export function ImportDialog({
         <p className="muted">Добавьте крутки из игры в свою коллекцию.</p>
         <div className="import-steps">
           <span>01 Игра</span>
-          <span>02 Ссылка</span>
+          <span>02 Файлы игры</span>
           <span className={jobID ? 'current' : ''}>03 Результат</span>
         </div>
         {!jobID ? (
@@ -167,6 +168,8 @@ export function ImportDialog({
                 disabled={sending}
                 onChange={(e) => {
                   setGame(e.target.value as Game);
+                  setURL('');
+                  setSubmitError('');
                   setSelectedAccount('');
                 }}
               >
@@ -194,8 +197,11 @@ export function ImportDialog({
                   ))}
               </select>
             </label>
+            {open && (
+              <LocalHistoryImport key={game} game={game} disabled={sending} onFound={setURL} />
+            )}
             <label className="field" htmlFor="history-url">
-              Ссылка на историю круток
+              Ссылка на историю круток (заполняется из файлов)
               <input
                 id="history-url"
                 type="password"
@@ -206,23 +212,10 @@ export function ImportDialog({
                 value={url}
                 disabled={sending}
                 onChange={(e) => setURL(e.target.value)}
-                placeholder="Вставьте полную ссылку из истории игры"
+                placeholder="Или вставьте уже полученную ссылку вручную"
                 aria-describedby="url-privacy"
               />
             </label>
-            <details className="import-help">
-              <summary>Какую ссылку использовать?</summary>
-              <p>
-                Откройте историю круток в игре и скопируйте полный адрес её веб-страницы доступным
-                вам способом. Нужна именно персональная ссылка с временным ключом, а не адрес сайта
-                игры.
-              </p>
-              <p>
-                HoYo: global-серверы и параметр authkey. WuWa: global/CN и параметры player_id,
-                record_id, resources_id. Автоматического извлечения ссылки из клиента пока нет.
-              </p>
-              <p>Не публикуйте эту ссылку и не отправляйте её другим людям.</p>
-            </details>
             <div className="privacy-note" id="url-privacy">
               <strong>Ссылка используется только для импорта</strong>
               <p>

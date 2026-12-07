@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FiveStarHistory } from './FiveStarHistory';
 import { useCollection } from '../components/CollectionContext';
 import { usePulls } from '../api/queries';
 import type { Game, PoolFamily, Pull } from '../api/types';

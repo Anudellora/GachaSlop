@@ -29,20 +29,21 @@ type Account struct {
 }
 
 type Pull struct {
-	ID         string     `json:"id"`
-	AccountID  string     `json:"account_id"`
-	ExternalID string     `json:"external_id"`
-	GachaID    string     `json:"gacha_id,omitempty"`
-	GachaType  string     `json:"gacha_type"`
-	SourcePool string     `json:"source_pool"`
-	PoolFamily PoolFamily `json:"pool_family"`
-	PityGroup  string     `json:"pity_group"`
-	ItemID     string     `json:"item_id,omitempty"`
-	Name       string     `json:"name"`
-	ItemType   string     `json:"item_type"`
-	Rarity     int        `json:"rarity"`
-	PulledAt   string     `json:"pulled_at"`
-	CreatedAt  time.Time  `json:"created_at"`
+	TimestampOrder int        `json:"timestamp_order,omitempty"`
+	ID             string     `json:"id"`
+	AccountID      string     `json:"account_id"`
+	ExternalID     string     `json:"external_id"`
+	GachaID        string     `json:"gacha_id,omitempty"`
+	GachaType      string     `json:"gacha_type"`
+	SourcePool     string     `json:"source_pool"`
+	PoolFamily     PoolFamily `json:"pool_family"`
+	PityGroup      string     `json:"pity_group"`
+	ItemID         string     `json:"item_id,omitempty"`
+	Name           string     `json:"name"`
+	ItemType       string     `json:"item_type"`
+	Rarity         int        `json:"rarity"`
+	PulledAt       string     `json:"pulled_at"`
+	CreatedAt      time.Time  `json:"created_at"`
 }
 
 type ImportBatch struct {

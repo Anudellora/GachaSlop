@@ -19,7 +19,7 @@ func TestFetchNormalizesWuWaPulls(t *testing.T) {
 		body, _ := io.ReadAll(request.Body)
 		payload := `{"code":0,"message":"OK","data":[]}`
 		if strings.Contains(string(body), `"cardPoolType":1`) {
-			payload = `{"code":0,"message":"OK","data":[{"name":"Test Resonator","time":"2026-09-14 12:00:00","qualityLevel":5,"resourceType":"Resonator","resourceId":"9001","cardPoolType":"1","cardPoolId":"777"}]}`
+			payload = `{"code":0,"message":"OK","data":[{"name":"Test Resonator","time":"2026-09-14 12:00:00","qualityLevel":5,"resourceType":"Resonator","resourceId":"9001","cardPoolType":"Resonators Accurate Modulation","cardPoolId":"777"}]}`
 		}
 		return &http.Response{
 			StatusCode: http.StatusOK,

@@ -154,9 +154,13 @@ func (c *Client) fetchPool(ctx context.Context, params sourceParams, sourcePool 
 	}
 
 	externalIDs := make([]string, len(payload.Data))
+	orders := make([]int, len(payload.Data))
+	times := make(map[string]int)
 	occurrences := make(map[string]int)
 	for index := len(payload.Data) - 1; index >= 0; index-- {
 		item := payload.Data[index]
+		times[item.Time]++
+		orders[index] = times[item.Time]
 		base := strings.Join([]string{sourcePool, item.Time, string(item.ResourceID), item.Name, strconv.Itoa(int(item.QualityLevel)), item.ResourceType}, "|")
 		occurrences[base]++
 		externalIDs[index] = syntheticID(params.PlayerID, base, occurrences[base])
@@ -164,22 +168,20 @@ func (c *Client) fetchPool(ctx context.Context, params sourceParams, sourcePool 
 	items := make([]domain.Pull, 0, len(payload.Data))
 	for index, item := range payload.Data {
 		externalID := externalIDs[index]
-		actualPool := string(item.CardPoolType)
-		if actualPool == "" {
-			actualPool = sourcePool
-		}
+		actualPool := sourcePool // Upstream cardPoolType may be a localized display name.
 		items = append(items, domain.Pull{
-			ExternalID: externalID,
-			GachaID:    string(item.CardPoolID),
-			GachaType:  actualPool,
-			SourcePool: sourcePool,
-			PoolFamily: poolFamily(actualPool),
-			PityGroup:  "wuwa:" + actualPool,
-			ItemID:     string(item.ResourceID),
-			Name:       item.Name,
-			ItemType:   item.ResourceType,
-			Rarity:     int(item.QualityLevel),
-			PulledAt:   item.Time,
+			ExternalID:     externalID,
+			TimestampOrder: orders[index],
+			GachaID:        string(item.CardPoolID),
+			GachaType:      actualPool,
+			SourcePool:     sourcePool,
+			PoolFamily:     poolFamily(actualPool),
+			PityGroup:      "wuwa:" + actualPool,
+			ItemID:         string(item.ResourceID),
+			Name:           item.Name,
+			ItemType:       item.ResourceType,
+			Rarity:         int(item.QualityLevel),
+			PulledAt:       item.Time,
 		})
 	}
 	return items, nil

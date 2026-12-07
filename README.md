@@ -88,6 +88,7 @@ curl http://localhost:8080/api/v1/sync-jobs/JOB_ID
 GET /api/v1/accounts
 GET /api/v1/accounts/{id}
 GET /api/v1/accounts/{id}/pulls?limit=50&pool_family=limited_character
+GET /api/v1/accounts/{id}/five-stars
 GET /api/v1/accounts/{id}/pity
 GET /api/v1/banners?game=genshin
 ```
@@ -161,7 +162,7 @@ docker run --rm -p 127.0.0.1:8080:8080 -v gachaslop-data:/app/data gachaslop
   загружаются с enka.network; маленькие иконки остаются в списках. Каталог кешируется
   в памяти на 6 часов; его сбой не блокирует расписание. У WuWa пока используются
   официальные обложки объявлений. Шрифты упакованы локально в сборку.
-- Автоматического извлечения URL из клиента игры нет. Вставляйте полную
+- В форме импорта можно выбрать папку webCaches / файл data_2 (HoYo) или Client.log (WuWa). Ссылка извлекается локально в браузере; файлы не отправляются на сервер. Откройте историю в клиенте Windows перед выбором файлов. Также можно вставить полную
   персональную ссылку, полученную самостоятельно; не публикуйте её.
 - Браузер хранит в sessionStorage только ID текущего задания. URL очищается
   после отправки/закрытия окна и не сохраняется в localStorage, query cache или БД.

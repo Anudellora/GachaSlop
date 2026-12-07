@@ -106,3 +106,29 @@ func TestSyncJobLifecycleAndStartupRecovery(t *testing.T) {
 		t.Fatalf("unexpected recovered job: %#v", stored)
 	}
 }
+
+func TestWuWaOrderBackfillDoesNotDuplicate(t *testing.T) {
+	ctx := context.Background()
+	store, err := Open(ctx, "file:"+filepath.Join(t.TempDir(), "order.db"), 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	now := time.Now().UTC()
+	batch := domain.ImportBatch{Account: domain.Account{ID: "a", Game: domain.GameWuWa, UID: "1", CreatedAt: now, UpdatedAt: now}, Pulls: []domain.Pull{
+		{ID: "p1", ExternalID: "wuwa_z", PityGroup: "wuwa:1", SourcePool: "1", GachaType: "1", PoolFamily: domain.PoolLimitedCharacter, Rarity: 5, PulledAt: "same", CreatedAt: now},
+		{ID: "p2", ExternalID: "wuwa_a", PityGroup: "wuwa:1", SourcePool: "1", GachaType: "1", PoolFamily: domain.PoolLimitedCharacter, Rarity: 3, PulledAt: "same", CreatedAt: now},
+	}}
+	if _, n, err := store.SaveImport(ctx, batch); err != nil || n != 2 {
+		t.Fatalf("%d %v", n, err)
+	}
+	batch.Pulls[0].TimestampOrder = 1
+	batch.Pulls[1].TimestampOrder = 2
+	if _, n, err := store.SaveImport(ctx, batch); err != nil || n != 0 {
+		t.Fatalf("backfill inserted %d %v", n, err)
+	}
+	got, err := store.AllPulls(ctx, "a")
+	if err != nil || len(got) != 2 || got[0].ExternalID != "wuwa_a" || got[1].TimestampOrder != 1 {
+		t.Fatalf("%+v %v", got, err)
+	}
+}

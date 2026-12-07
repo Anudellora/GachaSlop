@@ -49,6 +49,37 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /api/v1/accounts/{id}/five-stars:
+    get:
+      operationId: listFiveStarHistory
+      description: All five-star drops, newest first. Counts include all rarities in the same pity group and the winning pull. Legacy WuWa records with ambiguous same-second ordering are estimated.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Drop history with intervals
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      allOf:
+                        - $ref: "#/components/schemas/Pull"
+                        - type: object
+                          required: [pull_count, certainty]
+                          properties:
+                            pull_count:
+                              type: integer
+                              minimum: 1
+                            certainty:
+                              type: string
+                              enum: [exact, at_least, estimated]
+        "404":
+          $ref: "#/components/responses/NotFound"
   /api/v1/sync-jobs:
     post:
       operationId: createSyncJob

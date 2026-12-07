@@ -1,0 +1,1 @@
+ALTER TABLE pulls ADD COLUMN timestamp_order INTEGER NOT NULL DEFAULT 0;
